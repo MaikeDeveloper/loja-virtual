@@ -1,0 +1,162 @@
+<app-nav></app-nav>
+
+<app-checkout-steps [etapaAtual]="etapaAtual"></app-checkout-steps>
+
+<div class="confirmacao-container">
+  <!-- Estado de Carregamento -->
+  <div class="carregando" *ngIf="carregando">
+    <p-progress-spinner ariaLabel="loading" />
+
+  </div>
+
+  <!-- Estado de Erro -->
+  <div class="erro" *ngIf="erro">
+    <i class="pi pi-exclamation-triangle"></i>
+    <p>{{ erro }}</p>
+  </div>
+
+  <div class="confirmacao-content" *ngIf="!carregando && !erro">
+    <div class="main-content">
+      <!-- Dados Pessoais -->
+      <div class="dados-pessoais">
+        <div class="dados-pessoais-header">
+          <h2 class="titulo-secao">
+            <i class="pi pi-user"></i>
+
+            Dados Pessoais
+          </h2>
+          <div class="nota-fiscal">
+            <h6 class="info-nota-fiscal">
+              Informações que serão inseridas na nota fiscal do pedido.
+            </h6>
+            <i
+              class="pi pi-angle-down arrow-icon ico-grid-2"
+              [ngClass]="{ rotated: mostrarDadosGrid2 }"
+              (click)="toggleDadosFiscais()"
+            ></i>
+          </div>
+        </div>
+        <div class="dados-grid dados-1">
+          <div class="dado-item">
+            <span class="label">Nome:</span>
+            <span class="valor item-nome">{{ dadosUsuario?.nome }}</span>
+          </div>
+          <div class="dado-item">
+            <span class="label"> CPF/CNPJ:</span>
+            <span class="valor">{{ dadosUsuario?.cpf }}</span>
+          </div>
+          <div class="dado-item">
+            <span class="label">Data de Nascimento:</span>
+            <span class="valor">{{
+              dadosUsuario?.dataNascimento | date : "dd/MM/yyyy"
+            }}</span>
+          </div>
+          <div class="dado-item">
+            <span class="label">Gênero:</span>
+            <span class="valor">{{ dadosUsuario?.genero }}</span>
+          </div>
+          <div class="dado-item">
+            <span class="label">Telefone:</span>
+            <span class="valor">{{
+              dadosUsuario?.telefone || "Não informado"
+            }}</span>
+          </div>
+          <div class="dado-item">
+            <span class="label">E-mail:</span>
+            <span class="valor">{{ dadosUsuario?.email }}</span>
+          </div>
+        </div>
+        <div class="dados-grid" *ngIf="mostrarDadosGrid2">
+          <div class="dado-item">
+            <span class="label">Nome:</span>
+            <span class="valor item-nome">{{ dadosUsuario?.nome }}</span>
+          </div>
+          <div class="dado-item">
+            <span class="label"> CPF/CNPJ:</span>
+            <span class="valor">{{ dadosUsuario?.cpf }}</span>
+          </div>
+          <div class="dado-item">
+            <span class="label">Data de Nascimento:</span>
+            <span class="valor">{{
+              dadosUsuario?.dataNascimento | date : "dd/MM/yyyy"
+            }}</span>
+          </div>
+          <div class="dado-item">
+            <span class="label">Gênero:</span>
+            <span class="valor">{{ dadosUsuario?.genero }}</span>
+          </div>
+          <div class="dado-item">
+            <span class="label">Telefone:</span>
+            <span class="valor">{{
+              dadosUsuario?.telefone || "Não informado"
+            }}</span>
+          </div>
+          <div class="dado-item">
+            <span class="label">E-mail:</span>
+            <span class="valor">{{ dadosUsuario?.email }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de Produtos -->
+      <div class="lista-produtos">
+        <h2 class="titulo-secao">
+          <i class="pi pi-shopping-bag"></i>
+          Lista de Produtos
+        </h2>
+
+        <div class="produtos-grid">
+          <div class="produto-item" *ngFor="let item of carrinho?.itens">
+            <div class="produto-imagem">
+              <img
+                [src]="item.produto.imagens?.[0]?.url"
+                [alt]="item.produto.nome"
+              />
+            </div>
+            <div class="produto-info">
+              <div class="info-prod">
+                <h3 class="produto-nome">{{ item.produto.marca }}</h3>
+                <h3 class="produto-descricao">{{ item.produto.descricao }}</h3>
+              </div>
+
+              <div class="produto-detalhes">
+                <span class="quantidade">
+                  <p>Quant</p>
+                  {{ item.quantidade }}</span
+                >
+                <span class="preco-unitario">
+                  <p>Preço à vista no PIX:</p>
+                  <span> {{ item.precoUnitario | number : "1.2-2" }}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumo do Carrinho -->
+    <div class="resume-confimacao">
+      <app-resumo-carrinho
+        [totalCarrinho]="calcularTotal()"
+        [mostrarBotoes]="true"
+        [metodoPagamento]="metodoPagamento"
+        botaoPrincipal="FINALIZAR"
+        botaoSecundario="VOLTAR"
+        (continuar)="finalizarPedido()"
+        (voltarAtras)="voltarParaPagamento()"
+      >
+      </app-resumo-carrinho>
+    </div>
+    <div class="botoes-confirmacao">
+      <button class="btn-secundario" (click)="voltarParaPagamento()">
+        VOLTAR
+      </button>
+      <button class="btn-principal" (click)="finalizarPedido()">
+        FINALIZAR PEDIDO
+      </button>
+    </div>
+  </div>
+
+</div>
+<app-footer></app-footer>

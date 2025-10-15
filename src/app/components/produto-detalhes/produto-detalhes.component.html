@@ -1,0 +1,211 @@
+<app-header></app-header>
+
+<!-- Snippet de carregamento -->
+<div class="carregando-container" *ngIf="carregando">
+    <div class="spinner"></div>
+</div>
+
+<div class="produto-detalhes-container" *ngIf="produto && !carregando">
+  <h1 class="produto-titulo principal">{{ produto.nome }}</h1>
+
+  <div class="produto-grid">
+    <!-- Seção de imagens -->
+    <div class="produto-imagens">
+      <div class="imagem-principal">
+        <img
+          [src]="imagemPrincipal?.url || 'https://via.placeholder.com/400'"
+          [alt]="produto.nome"
+          class="imagem-produto"
+        />
+      </div>
+      <!-- Miniaturas das imagens (exibidas apenas em telas maiores) -->
+      <div class="miniaturas" *ngIf="produto.imagens && produto.imagens.length > 1 && !isMobileView">
+        <div
+          class="miniatura"
+          *ngFor="let imagem of produto.imagens"
+          [class.ativa]="imagemPrincipal?.id === imagem.id"
+          (click)="trocarImagemPrincipal(imagem)"
+        >
+          <img [src]="imagem.url" [alt]="imagem.titulo" />
+        </div>
+      </div>
+
+      <!-- Rádios para seleção de imagem (exibidos apenas em telas menores) -->
+      <div class="miniaturas-radio" *ngIf="produto.imagens && produto.imagens.length > 1 && isMobileView">
+        <div
+          class="radio-item"
+          *ngFor="let imagem of produto.imagens; let i = index"
+          (click)="trocarImagemPrincipal(imagem)"
+        >
+          <p-radiobutton
+            [inputId]="'imageRadio' + i"
+            [name]="'imageSelect'"
+            [value]="imagem.id"
+            [ngModel]="imagemPrincipal?.id"
+            (ngModelChange)="onRadioChange($event)"
+          ></p-radiobutton>
+          <label [for]="'imageRadio' + i"></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seção de informações -->
+    <div class="produto-info">
+      <!-- Preço e condições -->
+      <div class="produto-preco-container">
+        <div class="entrega" >
+          <span>Vendido e entregue por:
+            <strong>            TurboSetup!
+            </strong>
+            </span>
+        </div>
+        <div class="preco-antigo" *ngIf="produto.precoAntigo">
+          <!-- <span>De: </span> -->
+          <span class="riscado">R$ {{ produto.precoAntigo | number : "1.2-2" }}</span>
+        </div>
+        <div class="preco-atual">
+          <!-- <span>Por: </span> -->
+          <span class="valor">R$ {{ produto.preco | number : "1.2-2" }}</span>
+        </div>
+        <div class="condicoes">
+          À vista no PIX
+          <div class="parcelamento">
+            ou até
+            <strong>10x de R$ {{ precoParcelado | number : "1.2-2" }} sem juros  no cartão</strong>
+             <br>
+            <span>Ou em 1x no cartão com 7% OFF</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botões de ação -->
+      <div class="botoes-acao">
+        <button class="btn-comprar" (click)="adicionarOuComprarProduto($event, true)">
+          <i class="pi pi-shopping-cart"></i>
+          Comprar
+        </button>
+        <button class="btn-adicionar-carrinho" (click)="adicionarOuComprarProduto($event, false)">
+          <fa-icon [icon]="faCartPlus"  ></fa-icon>
+        </button>
+      </div>
+
+      <!-- Produtos relacionados -->
+      <div class="produtos-relacionados" *ngIf="produtosRelacionados.length > 0">
+        <h2 class="titulo-secao">
+          <i class="pi pi-tag"></i>
+          Produtos Relacionados
+        </h2>
+        <div class="slider-wrapper">
+          <button class="btn-slider prev" (click)="slideAnterior()">
+            <i class="pi pi-chevron-left"></i>
+          </button>
+          <div class="slider-container">
+            <div class="slider-produtos" [style.transform]="'translateX(' + posicaoSlider + 'px)'">
+              <div class="produto-relacionado" *ngFor="let produto of produtosRelacionados" (click)="selecionarProduto(produto.slug)">
+                <div class="imagem-produto">
+                  <img [src]="produto.imagens?.[0]?.url || 'https://via.placeholder.com/200'" [alt]="produto.nome">
+                </div>
+                <div class="preco-produto">
+                  R$ {{ produto.preco | number : "1.2-2" }}
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="btn-slider next" (click)="slideProximo()">
+            <i class="pi pi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="botoes-acao-mobile-add">
+    <button class="btn-comprar" (click)="adicionarOuComprarProduto($event, true)">
+      <i class="pi pi-shopping-cart"></i>
+      Comprar
+    </button>
+    <button class="btn-adicionar-carrinho" (click)="adicionarOuComprarProduto($event, false)">
+      <fa-icon [icon]="faCartPlus"  ></fa-icon>
+    </button>
+  </div>
+  <div class="produtos-relacionados-mobile" *ngIf="produtosRelacionados.length > 0">
+    <h2 class="titulo-secao">
+      <i class="pi pi-tag"></i>
+      Produtos Relacionados
+    </h2>
+    <div class="slider-wrapper">
+      <button class="btn-slider prev" (click)="slideAnterior()">
+        <i class="pi pi-chevron-left"></i>
+      </button>
+      <div class="slider-container">
+        <div class="slider-produtos" [style.transform]="'translateX(' + posicaoSlider + 'px)'">
+          <div class="produto-relacionado" *ngFor="let produto of produtosRelacionados" (click)="selecionarProduto(produto.slug)">
+            <div class="imagem-produto">
+              <img [src]="produto.imagens?.[0]?.url || 'https://via.placeholder.com/200'" [alt]="produto.nome">
+            </div>
+            <div class="preco-produto">
+              R$ {{ produto.preco | number : "1.2-2" }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-slider next" (click)="slideProximo()">
+        <i class="pi pi-chevron-right"></i>
+      </button>
+    </div>
+  </div>
+
+
+
+  <!-- Seção de descrição e especificações -->
+  <div class="produto-detalhes-tabs">
+    <div class="tabs-header">
+      <div
+        class="tab-item"
+        [class.active]="tabAtiva === 'descricao'"
+        (click)="selecionarTab('descricao')"
+      >
+        Descrição
+      </div>
+      <div
+        class="tab-item"
+        [class.active]="tabAtiva === 'especificacoes'"
+        (click)="selecionarTab('especificacoes')"
+      >
+        Especificações
+      </div>
+    </div>
+    <div class="tabs-content">
+      <div class="tab-content" [class.active]="tabAtiva === 'descricao'">
+        <h3>Descrição do Produto</h3>
+        <p>{{ produto.descricao }}</p>
+      </div>
+      <div class="tab-content" [class.active]="tabAtiva === 'especificacoes'">
+        <h3>Especificações</h3>
+        <div class="especificacoes-lista">
+          <div class="especificacao-item">
+            <div class="especificacao-nome">Modelo</div>
+            <div class="especificacao-valor">{{ produto.descricao }}</div>
+          </div>
+          <div class="especificacao-item">
+            <div class="especificacao-nome">Marca</div>
+            <div class="especificacao-valor">{{ produto.marca }}</div>
+          </div>
+          <div class="especificacao-item">
+            <div class="especificacao-nome">Garantia</div>
+            <div class="especificacao-valor">12 meses de garantia</div>
+          </div>
+          <!-- Mais especificações seriam adicionadas dinamicamente -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="produto-nao-encontrado" *ngIf="!produto && !carregando">
+  <h2>Produto não encontrado</h2>
+  <p>Desculpe, não conseguimos encontrar o produto que você está procurando.</p>
+  <a routerLink="/" class="btn-voltar-home">Voltar para a página inicial</a>
+</div>
+
+<app-footer></app-footer>
